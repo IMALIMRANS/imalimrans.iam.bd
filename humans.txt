@@ -1,0 +1,10 @@
+/* TEAM */
+Owner: IM AL IMRAN S
+Handle: @IMALIMRANS
+Location: Bangladesh
+Official website: https://imalimrans.pages.dev/
+
+/* SITE */
+This is a companion site, not the official website.
+Standards: HTML5, CSS3, vanilla JavaScript, JSON-LD
+Last update: 2026-11-28
