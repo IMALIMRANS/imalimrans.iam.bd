@@ -41,7 +41,7 @@ Student and young researcher interested in economics, development, international
 - Digital for Government - UNDP
 
 ## Running events and marathons
-- Hero Inspiring Bangladesh Independence Run - 28 Feb 2025 (2025)
+- Hero Inspiring Bangladesh Independence Run - 28 Feb 2025 (National run)
 - KIDLON Virtual Night Run Uttara 15K - 1 Apr – 10 Jun 2025 (15K)
 - July Run 5K – Run for Freedom - 2 Aug 2025 (5K)
 - DUCSU July Run – Season 2 - 5 Aug 2026 (5K)
