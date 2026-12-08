@@ -63,13 +63,13 @@
 
   /* Counters */
   function count(el) {
-    var to = parseFloat(el.getAttribute('data-count')) || 0, suffix = el.getAttribute('data-suffix') || '';
+    var to = parseFloat(el.getAttribute('data-count')) || 0, suffix = el.getAttribute('data-suffix') || '', dec = parseInt(el.getAttribute('data-dec') || '0', 10);
     if (reduce) { el.textContent = to + suffix; return; }
     var t0 = null, dur = 1400;
     function step(t) {
       if (!t0) t0 = t;
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(to * e) + suffix;
+      el.textContent = (to * e).toFixed(dec) + suffix;
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
