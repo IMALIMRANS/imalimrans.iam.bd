@@ -7,7 +7,7 @@ Upload everything in this folder to the root of the hosting (the folder that ser
 Each page lives in its own folder: about/index.html, education/index.html, and so on.
 
 ## Before launch (3 quick things)
-1. Add the profile photo as assets/img/profile.jpg (square, about 800x800), then run `python3 tools/build.py` or add this line inside `<div class="avatar">` in index.html: <img src="assets/img/profile.jpg" alt="Portrait of MD Sayed Islam" width="400" height="400">
+1. Add the client's photos to assets/img/client/ using the exact file names in assets/img/client/README.txt (profile.jpg first). Empty spots show a neat 'Photo coming soon' box and fill in automatically when the file appears. Add ?slots to a page address to see each empty box's file name.
 2. Put the public contact email in assets/js/config.js so the contact form works.
 3. Submit https://mdsayedislam.com/sitemap.xml in Google Search Console and Bing Webmaster Tools.
 
@@ -17,3 +17,7 @@ Each page lives in its own folder: about/index.html, education/index.html, and s
 
 ## What helps search and AI tools
 Schema.org JSON-LD (Person, WebSite, FAQPage, Breadcrumbs) on every page, canonical URLs, Open Graph cards, sitemap.xml, robots.txt that allows search and AI crawlers, llms.txt, llms-full.txt, data/profile.json and the CV as plain text (cv/md-sayed-islam-cv.md).
+
+## Photos
+All photos live in assets/img/ (owner's photos) and assets/img/client/ (client's photos). Pictures are never cropped: the full photo always shows, with a soft blur of the same photo filling spare space.
+To use a different picture, replace the file with the same name, or change the IMGS list in tools/build.py.
