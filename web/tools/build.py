@@ -67,7 +67,7 @@ EVENTS = [
  dict(year="2026", t="AEMERS Math Olympic", kind="Executive Committee Member", role="", icon="trophy", g=("#0f3d3a", "#1d8b7a")),
  dict(year="2025", t="Study Abroad '25", kind="Event Participant", role="International Education", icon="plane", g=("#f97316", "#6366f1")),
 ]
-RUNS = [
+RUNS_OLD = [
  ("28 Feb 2025", "Hero Inspiring Bangladesh Independence Run", "2025", "National run"),
  ("1 Apr – 10 Jun 2025", "KIDLON Virtual Night Run Uttara 15K", "15K", "Virtual run"),
  ("2 Aug 2025", "July Run 5K – Run for Freedom", "5K", "2025"),
@@ -246,6 +246,7 @@ def footer(depth):
 <button class="to-top" id="toTop" type="button" aria-label="Back to top">{ic("arrow")}</button>
 <script src="{p}assets/js/config.js"></script>
 <script src="{p}assets/js/main.js"></script>
+<script src="{p}assets/js/enhance.js"></script>
 </body>
 </html>
 '''
@@ -261,12 +262,6 @@ def page(slug, title, desc, body, extra=None, otype="website"):
     out = head(title, desc, slug, depth, extra, otype) + header(slug, depth) + body + footer(depth)
     write((slug + "/" if slug else "") + "index.html", out)
 
-def hero(slug, h, sub, depth=1):
-    label = dict(NAV)[slug]
-    return f'''<section class="page-hero"><div class="container">
-<nav class="crumbs reveal" aria-label="Breadcrumb"><a href="{link(depth, "")}">Home</a><span aria-hidden="true">/</span><span>{label}</span></nav>
-<h1 class="reveal" style="--d:.05s">{h}</h1><p class="reveal" style="--d:.12s">{sub}</p></div></section>
-'''
 
 def sec(inner, title=None, sub=None, alt=False, center=False, eyebrow=None):
     head_ = ""
@@ -282,168 +277,21 @@ def faq_ld(items):
     return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
             "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
-def event_card(ev, i=0):
-    meta = ev["kind"] + (" | " + ev["role"] if ev["role"] else "")
-    return f'''<article class="event reveal" style="--g1:{ev["g"][0]};--g2:{ev["g"][1]};--d:{i*0.07:.2f}s">
-<div class="event-top"><span class="pill yr">{ev["year"]}</span>{ic(ev["icon"])}</div>
-<div class="event-bot"><span class="ic-badge">{ic(ev["icon"])}</span><div><h3>{e(ev["t"])}</h3><p>{e(meta)}</p></div></div></article>'''
 
-def edu_card(x, i=0):
-    rows = "".join(f'<li><span class="ic-badge">{ic(a)}</span><div><small>{e(b)}</small><strong>{e(c)}</strong></div></li>' for a, b, c in x["rows"])
-    return f'''<article class="card reveal" style="--d:{i*0.1:.1f}s">
-<div class="t-meta"><span class="ic-badge">{ic(x["icon"])}</span><h3 style="margin:0">{e(x["t"])}</h3><span class="pill ok">{ic("check")} Completed</span></div>
-<div class="t-meta"><span class="pill yr">{x["year"]}</span></div>
-<h3>{e(x["h"])}</h3><p>{e(x["d"])}</p><ul class="facts">{rows}</ul></article>'''
 
-def scene(k):
-    sky = {"narsingdi": ("#ffd9a0", "#6aa8ff"), "dhaka": ("#ffc9d8", "#7fb6ff"), "cumilla": ("#fff0b3", "#8ac7ff"), "chattogram": ("#ffd2a8", "#7fa6ff")}[k]
-    base = f'<defs><linearGradient id="s-{k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{sky[0]}"/><stop offset="1" stop-color="{sky[1]}"/></linearGradient></defs><rect width="400" height="220" fill="url(#s-{k})"/><circle cx="318" cy="64" r="26" fill="#fff6d6" opacity=".95"/>'
-    if k == "narsingdi":
-        art = ('<rect y="150" width="400" height="70" fill="#3b82c4"/><path d="M0 168 Q100 158 200 168 T400 168" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none"/>'
-               '<path d="M60 146 Q130 62 200 146" stroke="#e11d48" stroke-width="7" fill="none"/><path d="M200 146 Q270 62 340 146" stroke="#e11d48" stroke-width="7" fill="none"/>'
-               '<path d="M96 146V104M130 146V86M165 146V98M235 146V98M270 146V86M304 146V104" stroke="#e11d48" stroke-width="2.5"/><rect x="30" y="144" width="340" height="8" rx="3" fill="#64748b"/>'
-               '<circle cx="36" cy="140" r="26" fill="#2f9e5b"/><circle cx="66" cy="148" r="20" fill="#25804a"/><circle cx="372" cy="142" r="24" fill="#2f9e5b"/>')
-    elif k == "dhaka":
-        art = ('<rect y="170" width="400" height="50" fill="#4aa564"/><rect x="90" y="118" width="220" height="58" fill="#f4a3be"/><rect x="170" y="96" width="60" height="30" fill="#f08cac"/>'
-               '<path d="M176 96Q200 44 224 96z" fill="#e8628f"/><rect x="198" y="34" width="4" height="16" fill="#be3a6a"/>'
-               + "".join(f'<rect x="{104+i*26}" y="134" width="12" height="26" rx="6" fill="#fff3f7"/>' for i in range(8))
-               + '<rect x="58" y="120" width="5" height="52" fill="#7a5230"/><path d="M60 122c-18-4-28 4-34 12M60 122c18-4 28 4 34 12M60 122c-6-14-2-22 0-26M60 122c8-12 18-14 26-12" stroke="#2f9e5b" stroke-width="5" fill="none" stroke-linecap="round"/>')
-    elif k == "cumilla":
-        art = ('<rect y="120" width="400" height="100" fill="#6fbf73"/><path d="M200 220L168 120M200 220L232 120" stroke="#475569" stroke-width="5"/>'
-               + "".join(f'<path d="M{190-(i*5)} {212-i*22}H{210+(i*5)}" stroke="#7a5a3a" stroke-width="5"/>' for i in range(4))
-               + '<rect x="40" y="92" width="116" height="62" rx="6" fill="#fff" stroke="#334155" stroke-width="4"/><rect x="52" y="154" width="6" height="40" fill="#334155"/><rect x="138" y="154" width="6" height="40" fill="#334155"/>'
-               '<text x="98" y="118" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#0f172a">Cumilla</text><text x="98" y="140" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">railway station</text>'
-               '<circle cx="330" cy="116" r="22" fill="#2f9e5b"/><rect x="327" y="116" width="6" height="30" fill="#7a5230"/>')
-    else:
-        art = ('<path d="M0 150Q60 90 130 140T260 120T400 140V220H0z" fill="#3a9d5d"/><path d="M0 175Q90 130 190 170T400 160V220H0z" fill="#2c7f49"/>'
-               '<path d="M120 190V122Q200 56 280 122V190" stroke="#c2410c" stroke-width="18" fill="none" stroke-linejoin="round"/><path d="M120 190V122Q200 56 280 122V190" stroke="#fdba74" stroke-width="3" fill="none" stroke-dasharray="6 8"/>'
-               '<rect x="100" y="188" width="200" height="10" rx="3" fill="#92400e"/><circle cx="200" cy="108" r="11" fill="#fff" stroke="#c2410c" stroke-width="3"/>')
-    return f'<svg class="scene" viewBox="0 0 400 220" role="img" aria-label="Illustration for {k.title()}" preserveAspectRatio="xMidYMid slice">{base}{art}</svg>'
 
-def place_card(x, i=0):
-    return f'''<article class="place reveal" style="--d:{i*0.08:.2f}s"><div class="sw">{scene(x["k"])}</div>
-<div class="place-body"><h3><span class="ic-badge">{ic(x["icon"])}</span>{x["t"]}</h3><small>{x["c"]}</small><p>{e(x["d"])}</p></div></article>'''
 
 def cta(depth, t="Want to know more or get in touch?", d="Read the full CV or send a message about research, writing, events or collaboration."):
     return sec(f'''<div class="cta reveal" data-a="zoom"><h2>{t}</h2><p>{d}</p>
 <div class="row"><a class="btn btn-ghost" href="{link(depth, "cv")}">{ic("file")} Read the CV</a><a class="btn btn-ghost" href="{link(depth, "contact")}">{ic("mail")} Contact</a></div></div>''')
 
 # ------------------------------------------------------------------ pages
-def home():
-    d = 0
-    PHOTO = ('<img src="assets/img/profile.jpg" alt="Portrait of ' + NAME + '" width="400" height="400">') if os.path.exists(os.path.join(ROOT, 'assets/img/profile.jpg')) else ''
-    orbit = f'''<div class="orbit reveal" data-a="zoom"><span class="ring"></span><span class="ring r2"></span>
-<span class="chip c1" title="Economics">{ic("chart")}</span><span class="chip c2" title="International relations">{ic("globe")}</span>
-<span class="chip c3" title="Political science">{ic("landmark")}</span><span class="chip c4" title="Research">{ic("search")}</span>
-<div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="17" fill="rgba(255,255,255,.25)"/><path d="M16 92c2-22 16-34 34-34s32 12 34 34z" fill="rgba(255,255,255,.25)"/></svg>
-<span class="init" aria-hidden="true">MSI</span>{PHOTO}</div></div>'''
-    hero_ = f'''<section class="hero"><div class="container hero-grid"><div>
-<span class="eyebrow reveal">{ic("compass")} Bangladesh</span>
-<h1><span class="line"><span>{NAME}</span></span><span class="line"><span class="grad">Economics, development and world affairs</span></span></h1>
-<p class="lead reveal" style="--d:.25s">I am a student and young researcher. I completed my Hifz in 2020 and my HSC (Alim) in 2026, and I plan to study International Relations.</p>
-<span class="typed reveal" style="--d:.3s" data-typed="Research & Analysis|Geopolitics & Economics|Strategic & Systems Design|Future International Relations student">Research &amp; Analysis</span>
-<div class="row reveal" style="--d:.38s;margin-top:1.4rem"><a class="btn btn-primary" href="education/">{ic("cap")} See my journey</a><a class="btn btn-ghost" href="cv/">{ic("down")} Read my CV</a></div>
-</div>{orbit}</div></section>
-'''
-    stats = '''<section class="section" style="padding-top:0"><div class="container"><div class="stats">
-<div class="stat reveal"><b data-count="3">3</b><span>Academic milestones</span></div>
-<div class="stat reveal" style="--d:.07s"><b data-count="6">6</b><span>Running events</span></div>
-<div class="stat reveal" style="--d:.14s"><b data-count="10">10</b><span>Courses and trainings</span></div>
-<div class="stat reveal" style="--d:.21s"><b data-count="4">4</b><span>Places visited</span></div></div></div></section>
-'''
-    glance = sec(f'''<div class="grid g4">
-<a class="card reveal tilt" href="education/" style="text-decoration:none;color:inherit"><span class="ic-badge">{ic("cap")}</span><h3>Education</h3><p>Hifz 2020, SSC 2024, HSC (Alim) 2026.</p><span class="link-more">Open {ic("arrow")}</span></a>
-<a class="card reveal tilt" href="projects/" style="--d:.07s;text-decoration:none;color:inherit"><span class="ic-badge">{ic("news")}</span><h3>Projects</h3><p>Burkina Faso Today and Islamicbrief.</p><span class="link-more">Open {ic("arrow")}</span></a>
-<a class="card reveal tilt" href="courses/" style="--d:.14s;text-decoration:none;color:inherit"><span class="ic-badge">{ic("layers")}</span><h3>Learning</h3><p>Saylor Academy, UNDP and training courses.</p><span class="link-more">Open {ic("arrow")}</span></a>
-<a class="card reveal tilt" href="travel/" style="--d:.21s;text-decoration:none;color:inherit"><span class="ic-badge">{ic("pin")}</span><h3>Travel</h3><p>Narsingdi, Dhaka, Cumilla and Chattogram.</p><span class="link-more">Open {ic("arrow")}</span></a></div>''',
-        "At a glance", "The short version, in four places.")
-    car = sec(f'''<div class="carousel reveal"><div class="track">{"".join(event_card(x) .replace(" reveal", "") for x in EVENTS)}</div>
-<div class="car-ctl"><button class="icon-btn" data-dir="-1" type="button" aria-label="Previous" style="transform:scaleX(-1)">{ic("arrow")}</button><div class="car-bar"><i></i></div><button class="icon-btn" data-dir="1" type="button" aria-label="Next">{ic("arrow")}</button></div></div>
-<p style="margin-top:1.2rem"><a class="link-more" href="activities/">All activities and the running log {ic("arrow")}</a></p>''',
-        "Beyond academics", "Leadership, participation and experiences that broaden my perspective.", alt=True)
-    skills = sec(f'''<div class="grid g3">{"".join(f'<article class="card reveal" style="--d:{i*.1:.1f}s"><span class="ic-badge">{ic(s["icon"])}</span><h3>{s["t"]}</h3><p>{e(s["d"])}</p></article>' for i, s in enumerate(SKILLS))}</div>
-<div class="chips reveal" style="margin-top:1.4rem">{"".join(f"<li>{i}</li>" for i in INTERESTS)}</div>''', "What I focus on", "Three skills and four fields of interest.")
-    chips = "".join(f'<span class="chip2">{ic("check")}{e(n)}</span>' for g in COURSE_GROUPS for n, _, _ in g[2])
-    market = sec(f'<div class="marquee reveal" aria-label="Courses and trainings"><div class="marquee-in">{chips}<span aria-hidden="true" style="display:contents">{chips}</span></div></div>', "Always learning", None, alt=True)
-    nxt = sec(f'''<div class="panel-navy reveal" data-a="zoom"><h2>What comes next</h2><p>The plan for the next two years.</p><ul class="checklist">{"".join(f"<li>{ic('target')}{e(n)}</li>" for n in NEXT)}</ul></div>''')
-    faq = sec(faq_html(FAQ[:4]) + f'<p style="margin-top:1rem"><a class="link-more" href="about/">More about me {ic("arrow")}</a></p>', "Quick answers", None, alt=True)
-    page("", TITLE_HOME, DESC_HOME, hero_ + stats + glance + car + skills + market + nxt + faq + cta(d), [faq_ld(FAQ[:4])])
 
-def about():
-    d = 1
-    facts = '''<dl class="kv"><dt>Name</dt><dd>MD Sayed Islam</dd><dt>Country</dt><dd>Bangladesh</dd><dt>Hometown region</dt><dd>Cumilla</dd>
-<dt>Interests</dt><dd>Economics, development, international relations, political science</dd><dt>Skills</dt><dd>Research &amp; Analysis; Geopolitics &amp; Economics; Strategic &amp; Systems Design</dd>
-<dt>Education</dt><dd>Hifz al-Qur'an (2020), SSC (2024), HSC Alim (2026)</dd><dt>Institution</dt><dd>Nayatola A U N Model Kamil Madrasah (Madrasah Education Board)</dd>
-<dt>Projects</dt><dd>Burkina Faso Today, Islamicbrief</dd><dt>Next</dt><dd>Bachelor's in International Relations; IELTS (Dec 2026); SIELE Spanish B2 (Jul 2027); university application (Fall 2027)</dd>
-<dt>Website</dt><dd>mdsayedislam.com</dd></dl>'''
-    body = hero("about", "About " + NAME, "A student who builds discipline through learning and endurance, and wants to understand how the world works.")
-    body += sec(f'''<div class="grid g2" style="align-items:start"><div class="reveal" data-a="left">
-<p>I am MD Sayed Islam from Bangladesh. I completed the memorization of the Qur'an in 2020, then finished my SSC in 2024 and my HSC (Alim) in 2026 at Nayatola A U N Model Kamil Madrasah.</p>
-<p>My interests are economics, development, international relations and political science. I study them through online courses (Saylor Academy and UNDP) and through two media and research projects: Burkina Faso Today and Islamicbrief.</p>
-<p>Outside class I run. I have joined campus, district, national and university runs, including two half marathons in 2026, and I served on the Executive Committee of the AEMERS Math Olympic.</p>
-<p>Next I plan to study International Relations at university, and I am preparing IELTS and SIELE Spanish B2 for that.</p></div>
-<div class="card reveal" data-a="right"><h3>Quick facts</h3>{facts}</div></div>''', "Who I am")
-    body += sec(f'''<div class="grid g4">{"".join(f'<div class="card reveal" style="--d:{i*.08:.2f}s"><span class="ic-badge">{ic(ico)}</span><h3>{t}</h3></div>' for i, (ico, t) in enumerate([("chart", "Economics"), ("compass", "Development"), ("globe", "International Relations"), ("landmark", "Political Science")]))}</div>''', "What I study", "The four fields I keep coming back to.", alt=True)
-    body += sec(faq_html(FAQ), "Questions people ask", None)
-    body += cta(d)
-    page("about", "About MD Sayed Islam | Student of Economics and International Relations",
-         "Learn who MD Sayed Islam is: a student from Bangladesh interested in economics, development, international relations and political science. Quick facts, background and plans.",
-         body, [faq_ld(FAQ), {"@type": "ProfilePage", "@id": SITE + "/about/#profile", "url": SITE + "/about/", "mainEntity": {"@id": SITE + "/#person"}}], "profile")
 
-def education():
-    d = 1
-    body = hero("education", "My education journey", "Qur'an, school and higher studies that shaped my values, discipline and ambition.")
-    body += sec(f'<div class="edu">{"".join(edu_card(x, i) for i, x in enumerate(EDU))}</div>', "Three milestones", "Hifz in 2020, SSC in 2024 and HSC (Alim) in 2026.")
-    body += sec(f'''<div class="grid g2" style="align-items:stretch"><div class="panel-navy reveal" data-a="left"><h2>Next steps</h2><ul class="checklist">{"".join(f"<li>{ic('target')}{e(n)}</li>" for n in NEXT)}</ul></div>
-<div class="card reveal" data-a="right"><h2 style="font-size:1.6rem">Key achievements</h2><ul class="facts">{"".join(f'<li><span class="ic-badge">{ic(i)}</span><div><strong>{e(a)}</strong><small>{e(b)}</small></div></li>' for a, b, i in ACH)}</ul></div></div>''', "Looking ahead", None, alt=True)
-    body += cta(d)
-    ed = [{"@type": "EducationalOccupationalCredential", "name": n} for n in ["Hafiz Certificate (2020)", "SSC (2024)", "HSC Alim (2026)"]]
-    page("education", "Education | MD Sayed Islam", "Education of MD Sayed Islam: Hifz al-Qur'an (2020), SSC (2024) and HSC Alim (2026) at Nayatola A U N Model Kamil Madrasah, and next steps toward a Bachelor's in International Relations.", body, ed)
 
-def activities():
-    d = 1
-    body = hero("activities", "Beyond academics", "Leadership, participation and experiences that broaden my perspective.")
-    body += sec(f'<div class="events">{"".join(event_card(x, i) for i, x in enumerate(EVENTS))}</div>', "Highlights")
-    runs = "".join(f'<li class="reveal" style="--d:{i*.05:.2f}s"><span class="num">{i+1}</span><div><h3>{e(t)}</h3><time>{e(dt)} &middot; {e(n)}</time></div><span class="dist">{e(dist)}</span></li>' for i, (dt, t, dist, n) in enumerate(RUNS))
-    body += sec(f'<ol class="log">{runs}</ol>', "Running events and marathons", "Six events from 2025 to 2026, from 5K runs to 21.1K half marathons.", alt=True)
-    body += sec(f'''<div class="grid g2"><div class="card reveal" data-a="left"><span class="ic-badge">{ic("trophy")}</span><h3>AEMERS Math Olympic (2026)</h3><p>Executive Committee Member.</p></div>
-<div class="card reveal" data-a="right"><span class="ic-badge">{ic("plane")}</span><h3>Study Abroad '25</h3><p>Event participant in an international education event.</p></div></div>''', "Leadership and learning events")
-    body += cta(d)
-    page("activities", "Activities & Running Events | MD Sayed Islam",
-         "Running events and activities of MD Sayed Islam: DUCSU run, Narsingdi Marathon, UCR Half Marathon, Independence Run, KIDLON Virtual Night Run, and Executive Committee Member of AEMERS Math Olympic 2026.", body)
 
-def projects():
-    d = 1
-    cards = "".join(f'''<article class="card reveal" style="--d:{i*.1:.1f}s"><div class="logo-tile" style="background:linear-gradient(135deg,{p["g"][0]},{p["g"][1]})">{ic(p["icon"])}</div>
-<div class="t-meta"><h3 style="margin:0">{p["t"]}</h3><span class="pill on">{p["status"]}</span></div><p>{e(p["d"])}</p></article>''' for i, p in enumerate(PROJECTS))
-    body = hero("projects", "Projects and initiatives", "My media and research projects with real-world impact.")
-    body += sec(f'<div class="proj">{cards}</div>', "Ongoing projects", "Both projects follow policy, development and global affairs.")
-    body += cta(d)
-    page("projects", "Projects | MD Sayed Islam",
-         "Projects by MD Sayed Islam: Burkina Faso Today, a digital media platform on news, policy and development in Burkina Faso, and Islamicbrief, a news and analysis platform on the Muslim world and global affairs.", body)
 
-def courses():
-    d = 1
-    gs = ""
-    for gi, (t, ico, items) in enumerate(COURSE_GROUPS):
-        lis = "".join(f'<li><span class="ic-badge">{ic("check")}</span><div><strong>{e(n)}</strong><small>{e(s)}</small></div>{f'<span class="pill ok">{ic("check")} {st}</span>' if st else ""}</li>' for n, s, st in items)
-        gs += f'<article class="card reveal" style="--d:{gi*.1:.1f}s"><div class="t-meta"><span class="ic-badge">{ic(ico)}</span><h3 style="margin:0">{t}</h3></div><ul class="course-list">{lis}</ul></article>'
-    body = hero("courses", "Courses and learning", "Short courses and online learning to build key competencies.")
-    body += sec(f'<div class="grid g2" style="align-items:start">{gs}</div>', "Courses and professional development", "Ten courses and trainings across technology, teaching, economics and governance.")
-    body += cta(d)
-    page("courses", "Courses & Learning | MD Sayed Islam",
-         "Courses by MD Sayed Islam: Saylor Academy macroeconomics, microeconomics, economic development and political science; UNDP AI, Data and Digital for Government; computer training; Hifz and Noorani Muallim training.", body)
 
-def travel():
-    d = 1
-    body = hero("travel", "Places I have visited", "Cities and destinations that enriched my learning, culture and perspective.")
-    body += sec(f'<div class="places">{"".join(place_card(x, i) for i, x in enumerate(PLACES))}</div>', "Four places in Bangladesh")
-    body += sec(f'''<div class="strip reveal"><div><span class="ic-badge">{ic("pin")}</span><span><b data-count="4">4</b><small>Places visited</small></span></div>
-<div><span class="ic-badge">{ic("cal")}</span><span><b>2024 – 2025</b><small>Travel period</small></span></div>
-<div><span class="ic-badge">{ic("layers")}</span><span><b>Academic, events, learning</b><small>Purpose of visit</small></span></div></div>''', None, alt=True)
-    body += cta(d)
-    page("travel", "Travel & Places Visited | MD Sayed Islam",
-         "Places visited by MD Sayed Islam in Bangladesh between 2024 and 2025: Narsingdi, Dhaka, Cumilla and Chattogram, for academic work, events and learning.", body)
 
 def skills():
     d = 1
@@ -551,6 +399,297 @@ def pages_404():
     t = re.sub(r'(href|src)="(assets/|manifest)', r'\1="/\2', out + header("", 0) + body + footer(0)).replace('href="./"', 'href="/"')
     write("404.html", t)
 
+# ====================================================================== v2 pages
+IC["camera"] = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
+
+# Photos supplied by the owner (assets/img/). key: (file, width, height, alt text).
+IMGS = {
+ "elearning": ("learning-elearning.jpg", 389, 280, "Person using a laptop that shows an e-learning screen"),
+ "lab": ("learning-computer-lab.jpg", 638, 480, "Computer training room with rows of desktop computers"),
+ "wing": ("travel-airplane-wing.jpg", 387, 516, "Aircraft wing above the clouds at sunset"),
+ "map": ("travel-world-map.jpg", 700, 438, "World map with a model airplane on top"),
+ "finish": ("activities-finish-line.jpg", 540, 360, "Runner crossing a finish line ribbon on a running track"),
+ "du_red": ("dhaka-red-brick-building.jpg", 399, 261, "Red brick university building beside a green lawn"),
+ "ducsu": ("dhaka-ducsu-building.jpg", 597, 335, "Dhaka University Central Students' Union (DUCSU) building"),
+ "court": ("cumilla-green-court.jpg", 326, 312, "Green sports court in front of a long white building"),
+ "greenery": ("cumilla-greenery.jpg", 246, 138, "Green treetops with blue buildings seen from above"),
+ "cu1": ("chattogram-university-gate-1.jpg", 729, 409, "University of Chittagong entrance gate and tree-lined road"),
+ "cu2": ("chattogram-university-gate-2.jpg", 1600, 1067, "University of Chittagong gate with students outside"),
+ "night": ("cumilla-night-aerial.jpg", 547, 365, "Aerial view of a city at night with lit roads"),
+ "train": ("cumilla-train.jpg", 389, 280, "Blue and yellow train at a station platform"),
+ "ahsan": ("dhaka-ahsan-manzil.jpg", 738, 411, "Ahsan Manzil, the pink palace museum in Dhaka"),
+ "bridge": ("dhaka-aerial-bridge.jpg", 515, 388, "Aerial view of a river with an arched bridge and the city"),
+ "martyrs": ("national-martyrs-memorial.jpg", 678, 452, "National Martyrs' Memorial with a lotus pond"),
+}
+SLOTS = []
+def _p(depth): return "../" * depth
+
+def photo(key, depth, ar="16/10", rv=False, eager=False):
+    f, w, h, alt = IMGS[key]; p = _p(depth)
+    ld = "" if eager else ' loading="lazy"'
+    return (f'<figure class="ph{" reveal" if rv else ""}" style="--ar:{ar}">'
+            f'<img class="bg" src="{p}assets/img/{f}" alt="" aria-hidden="true"{ld} decoding="async">'
+            f'<img src="{p}assets/img/{f}" alt="{e(alt)}" width="{w}" height="{h}"{ld} decoding="async"></figure>')
+
+def slot(name, label, depth, ar="16/10", rv=False):
+    p = _p(depth); SLOTS.append((name, label, ar))
+    return (f'<figure class="ph slot{" reveal" if rv else ""}" style="--ar:{ar}">'
+            f'<img class="bg" src="{p}assets/img/client/{name}" alt="" aria-hidden="true" loading="lazy" decoding="async">'
+            f'<img src="{p}assets/img/client/{name}" alt="{e(label)}" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'empty\');this.remove()">'
+            f'<div class="slot-ui" aria-hidden="true">{ic("camera")}<span>Photo coming soon</span><small>assets/img/client/{name}</small></div></figure>')
+
+def art(icon, g1, g2, ar="16/10"):
+    return f'<div class="ph art" style="--ar:{ar};--g1:{g1};--g2:{g2}">{ic(icon)}</div>'
+
+def media(spec, depth, ar="16/10", rv=False):
+    if spec[0] == "img": return photo(spec[1], depth, ar, rv)
+    if spec[0] == "slot": return slot(spec[1], spec[2], depth, ar, rv)
+    return art(spec[1], spec[2], spec[3], ar)
+
+def tile(title, meta, icon, media_html, pill="", href=None, d=0.0, rv=True):
+    tag = "a" if href else "article"
+    h = f' href="{href}"' if href else ""
+    pl = f'<span class="pill glass">{pill}</span>' if pill else ""
+    return (f'<{tag} class="tile spot{" reveal" if rv else ""}"{h} style="--d:{d:.2f}s"><div class="tile-top">{media_html}{pl}</div>'
+            f'<div class="tile-bot"><span class="ic-badge">{ic(icon)}</span><div><h3>{e(title)}</h3><p>{e(meta)}</p></div></div></{tag}>')
+
+RUNS = [
+ ("28 Feb 2025", "Hero Inspiring Bangladesh Independence Run", "National run", "2025"),
+ ("1 Apr – 10 Jun 2025", "KIDLON Virtual Night Run Uttara 15K", "15K", "Virtual run"),
+ ("2 Aug 2025", "July Run 5K – Run for Freedom", "5K", "2025"),
+ ("5 Aug 2026", "DUCSU July Run – Season 2", "5K", "2026"),
+ ("9 Oct 2026", "UCR Half Marathon – Edition 5", "21.1K", "Half marathon"),
+ ("23 Oct 2026", "Narsingdi Marathon", "21.1K", "Half marathon"),
+]
+EVENTS = [
+ dict(year="2024", t="DUCSU '24", kind="Campus Run", role="Participant", icon="pulse", m=("img", "ducsu")),
+ dict(year="2025", t="Narsingdi Run '25", kind="District Marathon", role="Participant", icon="pulse", m=("slot", "narsingdi-run-2025.jpg", "Photo from Narsingdi Run 2025")),
+ dict(year="2025", t="Independence Run '25", kind="National Event", role="Participant", icon="flag", m=("img", "martyrs")),
+ dict(year="2024", t="UCR (Pantonix) '24", kind="University Run", role="Participant", icon="pulse", m=("slot", "ucr-pantonix-2024.jpg", "Photo from UCR (Pantonix) 2024")),
+ dict(year="2026", t="AEMERS Math Olympic", kind="Executive Committee Member", role="", icon="trophy", m=("slot", "aemers-math-olympic-2026.jpg", "Photo from AEMERS Math Olympic 2026")),
+ dict(year="2025", t="Study Abroad '25", kind="Event Participant", role="International Education", icon="plane", m=("img", "wing")),
+]
+PROJECTS = [
+ dict(t="Burkina Faso Today", icon="globe", g=("#b45309", "#f59e0b"), status="Ongoing", slot="project-burkina-faso-today.jpg",
+      d="A digital media platform on Burkina Faso, covering news, policy and development.", tags=["Media", "Policy", "Development"]),
+ dict(t="Islamicbrief", icon="news", g=("#0a2a8f", "#0ea5e9"), status="Ongoing", slot="project-islamicbrief.jpg",
+      d="A news and analysis platform on the Muslim world, policy and global affairs.", tags=["News", "Analysis", "Global affairs"]),
+]
+ROAD = [("Dec 2026", "IELTS", "English language test"), ("Jul 2027", "SIELE Spanish B2", "Spanish language certificate"),
+        ("Fall 2027", "University application", "Applying for the next degree"), ("Goal", "Bachelor's in International Relations", "The degree I am working toward")]
+
+def hero(slug, h, sub, depth=1, aside=""):
+    label = dict(NAV)[slug]
+    txt = (f'<nav class="crumbs reveal" aria-label="Breadcrumb"><a href="{link(depth, "")}">Home</a><span aria-hidden="true">/</span><span>{label}</span></nav>'
+           f'<h1 class="reveal" style="--d:.05s">{h}</h1><p class="reveal" style="--d:.12s">{sub}</p>')
+    inner = f'<div class="hero2"><div>{txt}</div><div class="reveal" data-a="zoom" style="--d:.15s">{aside}</div></div>' if aside else txt
+    return f'<section class="page-hero"><div class="container">{inner}</div></section>\n'
+
+def roadmap(depth):
+    stops = "".join(f'<li class="stop" style="--d:{i*.2:.1f}s"><small>{a}</small><strong>{e(b)}</strong><span>{e(c)}</span></li>' for i, (a, b, c) in enumerate(ROAD))
+    return f'<div class="panel-navy reveal" data-a="zoom"><h2>What comes next</h2><p>The plan for the next two years.</p><ol class="road">{stops}</ol></div>'
+
+def who_block(depth, alt=False):
+    badges = (f'<span class="badge-f b1">{ic("book")} Hafiz, 2020</span><span class="badge-f b2">{ic("cap")} HSC (Alim), 2026</span>'
+              f'<span class="badge-f b3">{ic("pin")} Bangladesh</span>')
+    txt = '''<p class="who-lead">Turning discipline into understanding, from the Qur'an to world affairs.</p>
+<div class="clamp">
+<p>I am <strong>MD Sayed Islam</strong>, a student and young researcher from Bangladesh. I work at the meeting point of <strong>economics, development, international relations and political science</strong>.</p>
+<p>I completed my <strong>Hifz al-Qur'an in 2020</strong>, a journey that built discipline, focus and strong values. I then finished my <strong>SSC in 2024</strong> and my <strong>HSC (Alim) in 2026</strong> at Nayatola A U N Model Kamil Madrasah, and I am now preparing for a <strong>Bachelor's in International Relations</strong>.</p>
+<p>I keep learning through <strong>Saylor Academy and UNDP courses</strong>, and I run two ongoing media and research platforms: <strong>Burkina Faso Today</strong> and <strong>Islamicbrief</strong>. Outside class I build endurance as a runner, with <strong>two half marathons (21.1K) in 2026</strong>, and I served on the <strong>Executive Committee of the AEMERS Math Olympic</strong>.</p>
+<p>My next steps are IELTS in December 2026, SIELE Spanish B2 in July 2027 and university applications for Fall 2027.</p>
+</div>
+<button class="link-more" type="button" data-toggle>See more {down}</button>
+<div class="mini"><div><b>2020</b><span>Hifz completed</span></div><div><b>2026</b><span>HSC (Alim)</span></div><div><b>2 x 21.1K</b><span>Half marathons, 2026</span></div></div>'''.replace("{down}", ic("arrow").replace('class="ic "', 'class="ic" style="transform:rotate(90deg)"'))
+    body = (f'<div class="who-grid"><div class="who-photo reveal" data-a="left">{slot("profile.jpg", "Portrait of MD Sayed Islam", depth, "4/5")}{badges}</div>'
+            f'<div class="reveal" data-a="right">{txt}</div></div>')
+    return sec(body, 'Who <span class="grad">am I?</span>', "A student of the big questions: how economies grow, how states cooperate and how people build better futures.", alt=alt, center=True).replace('<section class="section', '<section id="who" class="section who', 1)
+
+def home():
+    d = 0
+    orbit = f'''<div class="orbit reveal" data-a="zoom"><span class="ring"></span><span class="ring r2"></span>
+<span class="chip c1" title="Economics">{ic("chart")}</span><span class="chip c2" title="International relations">{ic("globe")}</span>
+<span class="chip c3" title="Political science">{ic("landmark")}</span><span class="chip c4" title="Research">{ic("search")}</span>
+<div class="avatar"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="38" r="17" fill="rgba(255,255,255,.25)"/><path d="M16 92c2-22 16-34 34-34s32 12 34 34z" fill="rgba(255,255,255,.25)"/></svg>
+<span class="init" aria-hidden="true">MSI</span><img src="assets/img/client/profile.jpg" alt="Portrait of {NAME}" width="400" height="400" onerror="this.remove()"></div></div>'''
+    hero_ = f'''<section class="hero"><div class="container hero-grid"><div>
+<span class="eyebrow reveal">{ic("compass")} Bangladesh</span>
+<h1><span class="line"><span>{NAME}</span></span><span class="line"><span class="grad">Economics, development and world affairs</span></span></h1>
+<p class="lead reveal" style="--d:.25s">I am a student and young researcher. I completed my Hifz in 2020 and my HSC (Alim) in 2026, and I plan to study International Relations.</p>
+<span class="typed reveal" style="--d:.3s" data-typed="Research & Analysis|Geopolitics & Economics|Strategic & Systems Design|Future International Relations student">Research &amp; Analysis</span>
+<div class="row reveal" style="--d:.38s;margin-top:1.4rem"><a class="btn btn-primary" href="#who">{ic("user")} Who am I?</a><a class="btn btn-ghost" href="cv/">{ic("down")} Read my CV</a></div>
+</div>{orbit}</div></section>
+'''
+    stats = '''<section class="section" style="padding-top:0"><div class="container"><div class="stats">
+<div class="stat reveal"><b data-count="3">3</b><span>Academic milestones</span></div>
+<div class="stat reveal" style="--d:.07s"><b data-count="6">6</b><span>Running events</span></div>
+<div class="stat reveal" style="--d:.14s"><b data-count="10">10</b><span>Courses and trainings</span></div>
+<div class="stat reveal" style="--d:.21s"><b data-count="4">4</b><span>Places visited</span></div></div></div></section>
+'''
+    glance = sec('<div class="tiles">'
+        + tile("Education", "Hifz 2020, SSC 2024, HSC (Alim) 2026", "cap", art("cap", "#1740d6", "#0891d9"), "Journey", "education/", 0)
+        + tile("Projects", "Burkina Faso Today and Islamicbrief", "news", art("news", "#0a2a8f", "#7c3aed"), "2 ongoing", "projects/", .07)
+        + tile("Learning", "Saylor Academy, UNDP and training courses", "layers", photo("elearning", 0), "10 courses", "courses/", .14)
+        + tile("Travel", "Narsingdi, Dhaka, Cumilla and Chattogram", "pin", photo("map", 0), "4 places", "travel/", .21) + '</div>',
+        "At a glance", "The short version, in four places.")
+    tiles_ = "".join(tile(x["t"], x["kind"] + (" | " + x["role"] if x["role"] else ""), x["icon"], media(x["m"], 0), x["year"], rv=False) for x in EVENTS)
+    car = sec(f'''<div class="carousel reveal"><div class="track">{tiles_}</div>
+<div class="car-ctl"><button class="icon-btn" data-dir="-1" type="button" aria-label="Previous" style="transform:scaleX(-1)">{ic("arrow")}</button><div class="car-bar"><i></i></div><button class="icon-btn" data-dir="1" type="button" aria-label="Next">{ic("arrow")}</button></div></div>
+<p style="margin-top:1.2rem"><a class="link-more" href="activities/">All activities and the running log {ic("arrow")}</a></p>''',
+        "Beyond academics", "Leadership, participation and experiences that broaden my perspective.", alt=True)
+    skills = sec(f'''<div class="grid g3">{"".join(f'<article class="card spot reveal" style="--d:{i*.1:.1f}s"><span class="ic-badge">{ic(s["icon"])}</span><h3>{s["t"]}</h3><p>{e(s["d"])}</p></article>' for i, s in enumerate(SKILLS))}</div>
+<ul class="chips reveal" style="margin-top:1.4rem">{"".join(f"<li>{i}</li>" for i in INTERESTS)}</ul>''', "What I focus on", "Three skills and four fields of interest.")
+    chips = "".join(f'<span class="chip2">{ic("check")}{e(n)}</span>' for g in COURSE_GROUPS for n, _, _ in g[2])
+    market = sec(f'<div class="marquee reveal" aria-label="Courses and trainings"><div class="marquee-in">{chips}<span aria-hidden="true" style="display:contents">{chips}</span></div></div>', "Always learning", None, alt=True)
+    faq = sec(faq_html(FAQ[:4]) + f'<p style="margin-top:1rem"><a class="link-more" href="about/">More about me {ic("arrow")}</a></p>', "Quick answers", None, alt=True)
+    page("", TITLE_HOME, DESC_HOME, hero_ + stats + who_block(0) + glance + car + skills + market + sec(roadmap(0)) + faq + cta(d), [faq_ld(FAQ[:4])])
+
+def about():
+    d = 1
+    facts = '''<dl class="kv"><dt>Name</dt><dd>MD Sayed Islam</dd><dt>Country</dt><dd>Bangladesh</dd><dt>Hometown region</dt><dd>Cumilla</dd>
+<dt>Interests</dt><dd>Economics, development, international relations, political science</dd><dt>Skills</dt><dd>Research &amp; Analysis; Geopolitics &amp; Economics; Strategic &amp; Systems Design</dd>
+<dt>Education</dt><dd>Hifz al-Qur'an (2020), SSC (2024), HSC Alim (2026)</dd><dt>Institution</dt><dd>Nayatola A U N Model Kamil Madrasah (Madrasah Education Board)</dd>
+<dt>Projects</dt><dd>Burkina Faso Today, Islamicbrief</dd><dt>Next</dt><dd>Bachelor's in International Relations; IELTS (Dec 2026); SIELE Spanish B2 (Jul 2027); university application (Fall 2027)</dd>
+<dt>Website</dt><dd>mdsayedislam.com</dd></dl>'''
+    body = hero("about", "About " + NAME, "A student who builds discipline through learning and endurance, and wants to understand how the world works.")
+    body += who_block(1).replace('<section id="who" ', '<section ')
+    body += sec(f'<div class="card reveal" style="max-width:860px;margin-inline:auto"><h3>Quick facts</h3>{facts}</div>', None, alt=True)
+    body += sec(f'''<div class="grid g4">{"".join(f'<div class="card spot reveal" style="--d:{i*.08:.2f}s"><span class="ic-badge">{ic(ico)}</span><h3>{t}</h3></div>' for i, (ico, t) in enumerate([("chart", "Economics"), ("compass", "Development"), ("globe", "International Relations"), ("landmark", "Political Science")]))}</div>''', "What I study", "The four fields I keep coming back to.")
+    body += sec(faq_html(FAQ), "Questions people ask", None, alt=True)
+    body += cta(d)
+    page("about", "About MD Sayed Islam | Student of Economics and International Relations",
+         "Learn who MD Sayed Islam is: a student from Bangladesh interested in economics, development, international relations and political science. Quick facts, background and plans.",
+         body, [faq_ld(FAQ), {"@type": "ProfilePage", "@id": SITE + "/about/#profile", "url": SITE + "/about/", "mainEntity": {"@id": SITE + "/#person"}}], "profile")
+
+def education():
+    d = 1
+    stages = ""
+    names = ["education-hifz.jpg", "education-ssc.jpg", "education-hsc.jpg"]
+    labels = ["Photo for Hifz al-Qur'an (certificate or event)", "Photo for SSC (certificate or institution)", "Photo for HSC (Alim) (certificate or institution)"]
+    for i, x in enumerate(EDU):
+        rows = "".join(f'<li><span class="ic-badge">{ic(a)}</span><div><small>{e(b)}</small><strong>{e(c)}</strong></div></li>' for a, b, c in x["rows"])
+        side = "l" if i % 2 == 0 else "r"
+        stages += f'''<article class="stage {side} reveal" data-a="{"left" if side == "l" else "right"}"><div class="stage-year">{x["year"]}</div>
+<div class="card spot stage-card">{slot(names[i], labels[i], d)}<div class="body"><div class="t-meta"><span class="ic-badge">{ic(x["icon"])}</span><h3 style="margin:0">{e(x["t"])}</h3><span class="pill ok">{ic("check")} Completed</span></div>
+<h3>{e(x["h"])}</h3><p>{e(x["d"])}</p><ul class="facts">{rows}</ul></div></div></article>'''
+    path = f'<div class="path" data-path><div class="path-line"><i></i></div><div class="path-cap"><span class="ic-badge">{ic("cap")}</span></div>{stages}</div>'
+    medals = "".join(f'<div class="card spot medal reveal" style="--d:{i*.1:.1f}s"><span class="ic-badge">{ic(i_)}</span><h3>{e(a)}</h3><p>{e(b)}</p></div>' for i, (a, b, i_) in enumerate(ACH))
+    body = hero("education", "My education journey", "Qur'an, school and higher studies that shaped my values, discipline and ambition.")
+    body += sec(path, "Three milestones", "Scroll down and follow the path from 2020 to 2026.", center=True)
+    body += sec(f'<div class="medals">{medals}</div>', "Key achievements", None, alt=True, center=True)
+    body += sec(roadmap(d)) + cta(d)
+    ed = [{"@type": "EducationalOccupationalCredential", "name": n} for n in ["Hafiz Certificate (2020)", "SSC (2024)", "HSC Alim (2026)"]]
+    page("education", "Education | MD Sayed Islam", "Education of MD Sayed Islam: Hifz al-Qur'an (2020), SSC (2024) and HSC Alim (2026) at Nayatola A U N Model Kamil Madrasah, and next steps toward a Bachelor's in International Relations.", body, ed)
+
+def activities():
+    d = 1
+    km = sum(float(r[2][:-1]) for r in RUNS if r[2].endswith("K") and r[2][:-1].replace(".", "").isdigit())
+    stats = f'''<div class="stats"><div class="stat reveal"><b data-count="{km:.1f}" data-dec="1" data-suffix=" km">0 km</b><span>Total of the listed distances</span></div>
+<div class="stat reveal" style="--d:.07s"><b data-count="6">6</b><span>Running events</span></div><div class="stat reveal" style="--d:.14s"><b data-count="2">2</b><span>Half marathons (21.1K)</span></div></div>'''
+    lanes = ""
+    for i, (dt, t, dist, n) in enumerate(RUNS):
+        num = dist[:-1] if dist.endswith("K") else ""
+        w = f"{min(1, float(num) / 21.1):.3f}" if num and num.replace(".", "").isdigit() else ""
+        meter = f'<div class="meter" style="--w:{w}"><i></i></div>' if w else ""
+        lanes += f'<li class="lane reveal" style="--d:{i*.05:.2f}s"><span class="num">{i+1}</span><div><h3>{e(t)}</h3><time>{e(dt)} &middot; {e(n)}</time></div><span class="dist">{e(dist)}</span>{meter}</li>'
+    tl = "".join(tile(x["t"], x["kind"] + (" | " + x["role"] if x["role"] else ""), x["icon"], media(x["m"], d), x["year"], d=i * .07) for i, x in enumerate(EVENTS))
+    gal = "".join(slot(f"run-{i}.jpg", f"My running photo {i}", d, "4/3", True) for i in range(1, 7))
+    body = hero("activities", "Beyond academics", "Leadership, participation and experiences that broaden my perspective.", aside=photo("finish", d, "3/2", False, True))
+    body += sec(stats).replace('class="section"', 'class="section" style="padding-bottom:0"', 1)
+    body += sec(f'<div class="tiles">{tl}</div>', "Highlights")
+    body += sec(f'<ol class="lanes">{lanes}</ol>', "Running events and marathons", "Six events from 2025 to 2026. The bars compare each run with a half marathon (21.1K).", alt=True)
+    body += sec(f'<div class="gal6">{gal}</div>', "From the track", "Photos from my runs and events.")
+    body += cta(d)
+    page("activities", "Activities & Running Events | MD Sayed Islam",
+         "Running events and activities of MD Sayed Islam: DUCSU run, Narsingdi Marathon, UCR Half Marathon, Independence Run, KIDLON Virtual Night Run, and Executive Committee Member of AEMERS Math Olympic 2026.", body)
+
+def projects():
+    d = 1
+    rows = ""
+    for i, p in enumerate(PROJECTS):
+        tags = "".join(f"<li>{t}</li>" for t in p["tags"])
+        rows += f'''<article class="show{" flip" if i % 2 else ""} reveal" style="--g1:{p["g"][0]};--g2:{p["g"][1]}">
+<div class="browser"><div class="browser-bar"><i></i><i></i><i></i><span>{e(p["t"])}</span></div>{slot(p["slot"], "Screenshot or logo of " + p["t"], d)}</div>
+<div><span class="live">{p["status"]}</span><h2 style="font-size:clamp(1.6rem,3vw,2.2rem)">{p["t"]}</h2><p>{e(p["d"])}</p><ul class="chips">{tags}</ul></div></article>'''
+    rows += f'<div class="soon reveal"><span class="ic-badge">{ic("layers")}</span><span>More projects will be added here.</span></div>'
+    body = hero("projects", "Projects and initiatives", "My media and research projects with real-world impact.")
+    body += sec(rows, "Ongoing projects", "Both projects follow policy, development and global affairs.")
+    body += cta(d)
+    page("projects", "Projects | MD Sayed Islam",
+         "Projects by MD Sayed Islam: Burkina Faso Today, a digital media platform on news, policy and development in Burkina Faso, and Islamicbrief, a news and analysis platform on the Muslim world and global affairs.", body)
+
+CAT = {"Computer Training Course": "tech", "Hifz Muallim Training Course": "teach", "Noorani Muallim Training Course": "teach",
+       "Principles of Macroeconomics": "econ", "Principles of Microeconomics": "econ", "Economic Development": "econ",
+       "Introduction to Political Science": "gov", "AI for Government": "gov", "Data for Government": "gov", "Digital for Government": "gov"}
+CATS = {"tech": ("Technology", "cpu", "#0b7a5a", "#14b8a6"), "teach": ("Teaching", "book", "#5b2bd9", "#a855f7"),
+        "econ": ("Economics", "chart", "#1740d6", "#0891d9"), "gov": ("Governance", "landmark", "#0b5ea8", "#22b3e8")}
+CICON = {"AI for Government": "cpu", "Data for Government": "layers", "Digital for Government": "code"}
+
+def courses():
+    d = 1
+    ts = ""
+    i = 0
+    for _, _, items in COURSE_GROUPS:
+        for n, s, st in items:
+            c = CAT[n]; lab, ico, g1, g2 = CATS[c]
+            ico = CICON.get(n, ico)
+            m = photo("lab", d, "16/10") if n == "Computer Training Course" else art(ico, g1, g2)
+            t = tile(n, s, ico, m, ("Completed" if st else lab), d=(i % 3) * .07)
+            ts += t.replace('class="tile spot reveal"', f'class="tile spot reveal" data-cat="{c}"', 1)
+            i += 1
+    flt = '<div class="filters" data-filters role="group" aria-label="Filter courses"><button class="fbtn" type="button" data-f="all" aria-pressed="true">All</button>' + "".join(f'<button class="fbtn" type="button" data-f="{k}" aria-pressed="false">{v[0]}</button>' for k, v in CATS.items()) + '</div>'
+    body = hero("courses", "Courses and learning", "Short courses and online learning to build key competencies.", aside=photo("elearning", d, "389/280", False, True))
+    body += sec(flt + f'<p id="fcount" class="sec-note" style="color:var(--muted);font-weight:600">10 courses</p><div class="tiles">{ts}</div>', "Courses and professional development", "Technology, teaching, economics and governance.")
+    body += cta(d)
+    page("courses", "Courses & Learning | MD Sayed Islam",
+         "Courses by MD Sayed Islam: Saylor Academy macroeconomics, microeconomics, economic development and political science; UNDP AI, Data and Digital for Government; computer training; Hifz and Noorani Muallim training.", body)
+
+TRAVEL = [
+ dict(k="narsingdi", t="Narsingdi", d="Visited for events and programs.", tags=["Events", "Programs"], icon="pin",
+      imgs=[("slot", "narsingdi-1.jpg", "Photo of Narsingdi"), ("slot", "narsingdi-2.jpg", "Second photo of Narsingdi")]),
+ dict(k="dhaka", t="Dhaka", d="Capital city and a center of learning and opportunities.", tags=["Learning", "Opportunities"], icon="landmark",
+      imgs=[("img", "ahsan"), ("img", "ducsu"), ("img", "du_red"), ("img", "bridge")]),
+ dict(k="cumilla", t="Cumilla", d="My hometown region and academic hub.", tags=["Hometown", "Academic hub"], icon="train",
+      imgs=[("img", "train"), ("img", "greenery"), ("img", "court"), ("img", "night")]),
+ dict(k="chattogram", t="Chattogram", d="Visited for academic and education events.", tags=["Academic", "Education events"], icon="cap",
+      imgs=[("img", "cu2"), ("img", "cu1")]),
+]
+
+def travel():
+    d = 1
+    tabs, panels = "", ""
+    for i, x in enumerate(TRAVEL):
+        tabs += f'<button class="tab" role="tab" type="button" id="tb-{x["k"]}" aria-controls="pl-{x["k"]}" aria-selected="{"true" if x["k"] == "dhaka" else "false"}"><span class="ic-badge">{ic(x["icon"])}</span>{x["t"]}</button>'
+        if all(s[0] == "img" for s in x["imgs"]):
+            first = photo(x["imgs"][0][1], d, "3/2")
+            th = "".join(f'<button class="thumb{" on" if j == 0 else ""}" type="button" data-src="{_p(d)}assets/img/{IMGS[s[1]][0]}" data-alt="{e(IMGS[s[1]][3])}" aria-label="Show photo {j+1}"><img src="{_p(d)}assets/img/{IMGS[s[1]][0]}" alt="" width="{IMGS[s[1]][1]}" height="{IMGS[s[1]][2]}" loading="lazy"></button>' for j, s in enumerate(x["imgs"]))
+            gal = f'<div class="gal">{first}<div class="thumbs" role="group" aria-label="More photos of {x["t"]}">{th}</div></div>'
+        else:
+            gal = '<div class="gal6" style="grid-template-columns:1fr">' + "".join(media(s, d, "3/2") for s in x["imgs"]) + '</div>'
+        tags = "".join(f"<li>{t}</li>" for t in x["tags"])
+        panels += f'<div class="panel" role="tabpanel" id="pl-{x["k"]}" aria-labelledby="tb-{x["k"]}">{gal}<div class="info"><h3><span class="ic-badge">{ic(x["icon"])}</span>{x["t"]}</h3><small>Bangladesh</small><p>{e(x["d"])}</p><ul class="chips">{tags}</ul></div></div>'
+    explorer = f'<div class="explorer reveal" data-tabs><div class="tabs" role="tablist" aria-label="Places visited">{tabs}</div><div>{panels}</div></div>'
+    strip = f'''<div class="strip reveal"><div><span class="ic-badge">{ic("pin")}</span><span><b data-count="4">4</b><small>Places visited</small></span></div>
+<div><span class="ic-badge">{ic("cal")}</span><span><b>2024 – 2025</b><small>Travel period</small></span></div>
+<div><span class="ic-badge">{ic("layers")}</span><span><b>Academic, events, learning</b><small>Purpose of visit</small></span></div></div>'''
+    band = f'''<div class="panel-navy band reveal" data-a="zoom"><div><span class="pill glass">2025</span><h2 style="margin-top:.8rem">Study Abroad '25</h2><p>Event participant at an international education event, where I met new ideas and new people.</p>
+<ul class="chips" style="--x:0"><li style="color:#0a2a8f">International education</li><li style="color:#0a2a8f">Event participant</li></ul></div>{photo("wing", d, "387/516")}</div>'''
+    body = hero("travel", "Places I have visited", "Cities and destinations that enriched my learning, culture and perspective.", aside=photo("map", d, "700/438", False, True))
+    body = body.replace('<section class="page-hero">', f'<section class="page-hero"><span class="fly" aria-hidden="true">{ic("plane")}</span>', 1)
+    body += sec(explorer, "Explore by place", "Pick a place to see its photos.") + sec(strip, None, alt=True) + sec(band) + cta(d)
+    page("travel", "Travel & Places Visited | MD Sayed Islam",
+         "Places visited by MD Sayed Islam in Bangladesh between 2024 and 2025: Narsingdi, Dhaka, Cumilla and Chattogram, for academic work, events and learning.", body)
+
+def client_readme():
+    seen, lines = set(), ["Put the client's photos in this folder using EXACTLY these file names (jpg).",
+                          "Until a file is added, the website shows a neat 'Photo coming soon' box, so nothing breaks.",
+                          "Open any page with ?slots at the end of the address (for example /about/?slots) to see each empty box's file name.",
+                          "Photos are never cropped: the full picture always shows. Any size works; about 1600 px wide is ideal.", ""]
+    for n, label, ar in SLOTS:
+        if n in seen: continue
+        seen.add(n); lines.append(f"{n:40} {label}  (shape {ar})")
+    write("assets/img/client/README.txt", "\n".join(lines) + "\n")
+
 if __name__ == "__main__":
-    home(); about(); education(); activities(); projects(); courses(); travel(); skills(); cv(); contact(); seo_files(); pages_404()
+    home(); about(); education(); activities(); projects(); courses(); travel(); skills(); cv(); contact(); seo_files(); pages_404(); client_readme()
     print("built")
