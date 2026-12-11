@@ -3,7 +3,7 @@
   "website": "https://mdsayedislam.com",
   "country": "Bangladesh",
   "hometownRegion": "Cumilla",
-  "updated": "2026-12-08",
+  "updated": "2026-12-11",
   "interests": [
     "Economics",
     "Development",
@@ -42,7 +42,7 @@
       "description": "A digital media platform on Burkina Faso, covering news, policy and development."
     },
     {
-      "name": "Islamicbrief",
+      "name": "IslamicBrief",
       "status": "Ongoing",
       "description": "A news and analysis platform on the Muslim world, policy and global affairs."
     }
@@ -51,31 +51,37 @@
     {
       "group": "Computer & Digital Technology",
       "name": "Computer Training Course",
-      "provider": "Practical computer and digital skills (Save the Children, 2025)",
+      "provider": "Practical computer and digital skills (Save the Children, 30 April 2025)",
       "status": null
     },
     {
       "group": "Islamic Education & Teaching",
       "name": "Hifz Muallim Training Course",
-      "provider": "Teacher training for Qur'an memorization",
+      "provider": "Teacher training for Qur'an memorization (2024)",
       "status": null
     },
     {
       "group": "Islamic Education & Teaching",
       "name": "Noorani Muallim Training Course",
-      "provider": "Teacher training for Noorani Qaida",
+      "provider": "Teacher training for Noorani Qaida (2024)",
       "status": null
+    },
+    {
+      "group": "Islamic Education & Teaching",
+      "name": "Islamic Science (Level 1)",
+      "provider": "ZAD Academy (2026)",
+      "status": "Ongoing"
     },
     {
       "group": "Economics, Governance & Political Science",
       "name": "Principles of Macroeconomics",
-      "provider": "Saylor Academy (Online Course)",
+      "provider": "Saylor Academy (Online Course, 19 Nov 2026)",
       "status": "Completed"
     },
     {
       "group": "Economics, Governance & Political Science",
       "name": "Principles of Microeconomics",
-      "provider": "Saylor Academy (Online Course)",
+      "provider": "Saylor Academy (Online Course, 2026)",
       "status": null
     },
     {
@@ -87,25 +93,31 @@
     {
       "group": "Economics, Governance & Political Science",
       "name": "Introduction to Political Science",
-      "provider": "Saylor Academy (Online Course)",
+      "provider": "Saylor Academy (Online Course, 2026)",
+      "status": null
+    },
+    {
+      "group": "Economics, Governance & Political Science",
+      "name": "Monetary History",
+      "provider": "Course (2026)",
       "status": null
     },
     {
       "group": "Economics, Governance & Political Science",
       "name": "AI for Government",
-      "provider": "UNDP",
+      "provider": "UNDP (2026)",
       "status": null
     },
     {
       "group": "Economics, Governance & Political Science",
       "name": "Data for Government",
-      "provider": "UNDP",
+      "provider": "UNDP (19 Nov 2026)",
       "status": null
     },
     {
       "group": "Economics, Governance & Political Science",
       "name": "Digital for Government",
-      "provider": "UNDP",
+      "provider": "UNDP (2026)",
       "status": null
     }
   ],
@@ -142,7 +154,8 @@
     }
   ],
   "leadership": [
-    "Executive Committee Member, AEMERS Math Olympic (2026)"
+    "Executive, Math Olympiad 2026, Aemers LLC (10 March 2026)",
+    "Participant, Undergraduate Scholarship Bootcamp, Cohort 10, Aemers LLC (15–16 November 2025)"
   ],
   "placesVisited": [
     {
@@ -164,6 +177,36 @@
       "name": "Chattogram",
       "country": "Bangladesh",
       "note": "Visited for academic and education events."
+    },
+    {
+      "name": "Sylhet",
+      "country": "Bangladesh",
+      "note": "Visited during my travels across Bangladesh."
+    },
+    {
+      "name": "Cox's Bazar",
+      "country": "Bangladesh",
+      "note": "Visited during my travels across Bangladesh."
+    },
+    {
+      "name": "Sreemangal",
+      "country": "Bangladesh",
+      "note": "Visited during my travels across Bangladesh."
+    },
+    {
+      "name": "Sajek",
+      "country": "Bangladesh",
+      "note": "A hill valley in Rangamati, known for its clouds, green hills and sunrise views."
+    },
+    {
+      "name": "Khagrachhari",
+      "country": "Bangladesh",
+      "note": "Visited during my travels across Bangladesh."
+    },
+    {
+      "name": "Noakhali",
+      "country": "Bangladesh",
+      "note": "Visited during my travels across Bangladesh."
     }
   ],
   "nextSteps": [
