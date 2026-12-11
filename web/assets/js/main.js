@@ -15,37 +15,46 @@
     });
   }
 
-  /* Theme */
+  /* Theme: remember the choice, keep the browser bar colour in step */
+  var meta = $('meta[name="theme-color"]');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    return t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function syncMeta() { if (meta) meta.setAttribute('content', isDark() ? '#050a1f' : '#2850f0'); }
+  syncMeta();
   var tbtn = $('#themeBtn');
   if (tbtn) tbtn.addEventListener('click', function () {
-    var cur = root.getAttribute('data-theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    var next = cur === 'dark' ? 'light' : 'dark';
+    var next = isDark() ? 'light' : 'dark';
+    root.classList.add('theme-anim');
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
-    var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', next === 'dark' ? '#060a1b' : '#1740d6');
+    syncMeta();
+    setTimeout(function () { root.classList.remove('theme-anim'); }, 600);
   });
 
   /* Mobile menu */
   var mbtn = $('#menuBtn'), nav = $('#nav');
   function closeMenu() { if (!nav) return; nav.classList.remove('open'); if (mbtn) mbtn.setAttribute('aria-expanded', 'false'); d.body.style.overflow = ''; }
   if (mbtn && nav) {
+    $$('a', nav).forEach(function (a, i) { a.style.setProperty('--i', i); a.addEventListener('click', closeMenu); });
     mbtn.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       mbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       d.body.style.overflow = open ? 'hidden' : '';
     });
-    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
-    $$('a', nav).forEach(function (a) { a.addEventListener('click', closeMenu); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); mbtn.focus(); } });
     window.addEventListener('resize', function () { if (window.innerWidth > 1139) closeMenu(); });
   }
 
-  /* Scroll progress + back to top */
-  var prog = $('.progress'), top = $('#toTop'), ticking = false;
+  /* Scroll: progress bar, header shadow, back-to-top, aurora parallax */
+  var prog = $('.progress'), top = $('#toTop'), aur = $('.aurora'), ticking = false;
   function onScroll() {
     var h = root.scrollHeight - window.innerHeight, y = window.scrollY || root.scrollTop;
     if (prog) prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
-    if (top) top.classList.toggle('show', y > 600);
+    if (top) top.classList.toggle('on', y > 600);
+    root.classList.toggle('scrolled', y > 8);
+    if (aur && !reduce) aur.style.setProperty('--sy', y + 'px');
     ticking = false;
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -63,8 +72,9 @@
 
   /* Counters */
   function count(el) {
-    var to = parseFloat(el.getAttribute('data-count')) || 0, suffix = el.getAttribute('data-suffix') || '', dec = parseInt(el.getAttribute('data-dec') || '0', 10);
-    if (reduce) { el.textContent = to + suffix; return; }
+    var to = parseFloat(el.getAttribute('data-count')), suffix = el.getAttribute('data-suffix') || '', dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+    if (isNaN(to)) return;
+    if (reduce) { el.textContent = to.toFixed(dec) + suffix; return; }
     var t0 = null, dur = 1400;
     function step(t) {
       if (!t0) t0 = t;
@@ -97,45 +107,42 @@
     })();
   }
 
-  /* Carousel */
+  /* Carousel (buttons, drag-free scroll, arrow keys) */
   $$('.carousel').forEach(function (c) {
     var tr = $('.track', c), bar = $('.car-bar i', c);
     function upd() {
-      if (!bar) return;
-      var max = tr.scrollWidth - tr.clientWidth, w = tr.clientWidth / tr.scrollWidth * 100;
+      if (!bar || !tr.scrollWidth) return;
+      var max = tr.scrollWidth - tr.clientWidth, w = Math.min(100, tr.clientWidth / tr.scrollWidth * 100);
       bar.style.width = w + '%';
       bar.style.marginLeft = (max > 0 ? tr.scrollLeft / max * (100 - w) : 0) + '%';
     }
-    $$('[data-dir]', c).forEach(function (b) {
-      b.addEventListener('click', function () {
-        tr.scrollBy({ left: parseInt(b.getAttribute('data-dir'), 10) * tr.clientWidth * 0.85, behavior: reduce ? 'auto' : 'smooth' });
-      });
+    function go(dir) { tr.scrollBy({ left: dir * tr.clientWidth * 0.85, behavior: reduce ? 'auto' : 'smooth' }); }
+    $$('[data-dir]', c).forEach(function (b) { b.addEventListener('click', function () { go(parseInt(b.getAttribute('data-dir'), 10)); }); });
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });
     tr.addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
-    window.addEventListener('resize', upd); upd();
+    window.addEventListener('resize', upd); window.addEventListener('load', upd); upd();
   });
 
-  /* Card tilt (mouse only) */
-  if (!reduce && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    $$('.tilt').forEach(function (el) {
-      el.addEventListener('pointermove', function (e) {
-        var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        el.style.setProperty('--ry', (x * 7) + 'deg'); el.style.setProperty('--rx', (-y * 7) + 'deg');
-      });
-      el.addEventListener('pointerleave', function () { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); });
-    });
-  }
-
-  /* Contact form (uses the email set in assets/js/config.js) */
+  /* Contact form: uses the email set in assets/js/config.js, opens the visitor's mail app */
+  var cfg = window.SITE_CONFIG || {};
+  $$('[data-email]').forEach(function (a) {
+    if (!cfg.email) { a.hidden = true; return; }
+    a.hidden = false; a.textContent = cfg.email; a.setAttribute('href', 'mailto:' + cfg.email);
+  });
   var form = $('#contactForm');
   if (form) {
-    var cfg = window.SITE_CONFIG || {}, note = $('#noEmail');
-    if (!cfg.email) { if (note) note.hidden = false; form.querySelector('button[type=submit]').disabled = true; }
+    var note = $('#noEmail'), toast = $('#formToast'), btn = form.querySelector('button[type=submit]');
+    if (!cfg.email) { if (note) note.hidden = false; btn.disabled = true; }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!cfg.email) return;
+      if (!form.checkValidity()) { form.reportValidity(); return; }
       var f = new FormData(form);
       var body = (f.get('message') || '') + '\n\n— ' + (f.get('name') || '') + ' (' + (f.get('email') || '') + ')';
+      if (toast) { toast.hidden = false; toast.textContent = 'Opening your email app. If nothing opens, write to ' + cfg.email + ' directly.'; }
       location.href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(f.get('subject') || 'Message from your website') + '&body=' + encodeURIComponent(body);
     });
   }
