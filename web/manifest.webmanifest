@@ -3,8 +3,8 @@
   "short_name": "Sayed Islam",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f7ff",
-  "theme_color": "#1740d6",
+  "background_color": "#eaf0ff",
+  "theme_color": "#2850f0",
   "icons": [
     {
       "src": "/assets/img/favicon.svg",
