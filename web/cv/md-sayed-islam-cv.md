@@ -15,7 +15,7 @@ Student and young researcher interested in economics, development, international
 
 ## Projects
 - Burkina Faso Today (Ongoing): A digital media platform on Burkina Faso, covering news, policy and development.
-- Islamicbrief (Ongoing): A news and analysis platform on the Muslim world, policy and global affairs.
+- IslamicBrief (Ongoing): A news and analysis platform on the Muslim world, policy and global affairs.
 
 ## Skills
 - Research & Analysis: Reading reports, data and policy documents, then turning them into clear, usable insight.
@@ -27,18 +27,20 @@ Student and young researcher interested in economics, development, international
 
 ## Courses and professional development
 ### Computer & Digital Technology
-- Computer Training Course - Practical computer and digital skills (Save the Children, 2025)
+- Computer Training Course - Practical computer and digital skills (Save the Children, 30 April 2025)
 ### Islamic Education & Teaching
-- Hifz Muallim Training Course - Teacher training for Qur'an memorization
-- Noorani Muallim Training Course - Teacher training for Noorani Qaida
+- Hifz Muallim Training Course - Teacher training for Qur'an memorization (2024)
+- Noorani Muallim Training Course - Teacher training for Noorani Qaida (2024)
+- Islamic Science (Level 1) - ZAD Academy (2026) (Ongoing)
 ### Economics, Governance & Political Science
-- Principles of Macroeconomics - Saylor Academy (Online Course) (Completed)
-- Principles of Microeconomics - Saylor Academy (Online Course)
+- Principles of Macroeconomics - Saylor Academy (Online Course, 19 Nov 2026) (Completed)
+- Principles of Microeconomics - Saylor Academy (Online Course, 2026)
 - Economic Development - Saylor Academy (Online Course) (Completed)
-- Introduction to Political Science - Saylor Academy (Online Course)
-- AI for Government - UNDP
-- Data for Government - UNDP
-- Digital for Government - UNDP
+- Introduction to Political Science - Saylor Academy (Online Course, 2026)
+- Monetary History - Course (2026)
+- AI for Government - UNDP (2026)
+- Data for Government - UNDP (19 Nov 2026)
+- Digital for Government - UNDP (2026)
 
 ## Running events and marathons
 - Hero Inspiring Bangladesh Independence Run - 28 Feb 2025 (National run)
@@ -49,14 +51,21 @@ Student and young researcher interested in economics, development, international
 - Narsingdi Marathon - 23 Oct 2026 (21.1K)
 
 ## Leadership and events
-- Executive Committee Member, AEMERS Math Olympic (2026)
+- Executive, Math Olympiad 2026, Aemers LLC (10 March 2026)
+- Participant, Undergraduate Scholarship Bootcamp, Cohort 10, Aemers LLC (15–16 November 2025)
 - Participant: DUCSU '24 campus run, UCR (Pantonix) '24 university run, Narsingdi Run '25, Independence Run '25, Study Abroad '25 (international education event)
 
-## Places visited (2024-2025)
+## Places visited
 - Narsingdi, Bangladesh: Visited for events and programs.
 - Dhaka, Bangladesh: Capital city and a center of learning and opportunities.
 - Cumilla, Bangladesh: My hometown region and academic hub.
 - Chattogram, Bangladesh: Visited for academic and education events.
+- Sylhet, Bangladesh: Visited during my travels across Bangladesh.
+- Cox's Bazar, Bangladesh: Visited during my travels across Bangladesh.
+- Sreemangal, Bangladesh: Visited during my travels across Bangladesh.
+- Sajek, Bangladesh: A hill valley in Rangamati, known for its clouds, green hills and sunrise views.
+- Khagrachhari, Bangladesh: Visited during my travels across Bangladesh.
+- Noakhali, Bangladesh: Visited during my travels across Bangladesh.
 
 ## Next steps
 - Bachelor's in International Relations (IR)
@@ -64,4 +73,4 @@ Student and young researcher interested in economics, development, international
 - SIELE Spanish B2 (Jul 2027)
 - University Application (Fall 2027)
 
-Last updated: 2026-12-08
+Last updated: 2026-12-11
